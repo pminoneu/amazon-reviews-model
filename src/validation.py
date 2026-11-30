@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import pandas as pd
 
+from src.review_features import REVIEW_COUNT
+
 
 REQUIRED_COLUMNS = {"parent_asin", "rating", "text", "date", "verified_purchase"}
 
@@ -25,7 +27,11 @@ def normalize_columns(reviews: pd.DataFrame) -> pd.DataFrame:
         "product_asin": "parent_asin",
         "product_id": "parent_asin",
     }
-    return reviews.rename(columns=normalized).rename(columns=aliases)
+    reviews = reviews.rename(columns=normalized)
+    for alias, name in aliases.items():
+        if name not in reviews.columns and alias in reviews.columns:
+            reviews = reviews.rename(columns={alias: name})
+    return reviews
 
 
 def validate_reviews(reviews: pd.DataFrame) -> tuple[pd.DataFrame, list[str]]:
@@ -33,13 +39,16 @@ def validate_reviews(reviews: pd.DataFrame) -> tuple[pd.DataFrame, list[str]]:
     reviews = normalize_columns(reviews.copy())
     errors: list[str] = []
 
+    if not reviews.columns.is_unique:
+        return reviews, ["Use each CSV column name only once."]
+
     missing = REQUIRED_COLUMNS - set(reviews.columns)
     if missing:
         errors.append("Missing required column(s): " + ", ".join(sorted(missing)) + ".")
         return reviews, errors
 
-    if len(reviews) != 20:
-        errors.append(f"Upload exactly 20 reviews; this file contains {len(reviews)}.")
+    if len(reviews) != REVIEW_COUNT:
+        errors.append(f"Upload exactly {REVIEW_COUNT} reviews; this file contains {len(reviews)}.")
 
     asins = reviews["parent_asin"].fillna("").astype(str).str.strip()
     if asins.eq("").any():
@@ -52,7 +61,13 @@ def validate_reviews(reviews: pd.DataFrame) -> tuple[pd.DataFrame, list[str]]:
     if reviews["rating"].isna().any() or not reviews["rating"].between(1, 5).all():
         errors.append("Each rating must be a number from 1 to 5.")
 
-    reviews["date"] = pd.to_datetime(reviews["date"], errors="coerce", utc=True)
+    dates = reviews["date"].astype("string").str.strip()
+    seconds = dates.str.fullmatch(r"\d{9,10}", na=False)
+    milliseconds = dates.str.fullmatch(r"\d{12,13}", na=False)
+    parsed = pd.to_datetime(dates.mask(seconds | milliseconds), format="mixed", errors="coerce", utc=True)
+    parsed.loc[seconds] = pd.to_datetime(dates[seconds].astype("int64"), unit="s", errors="coerce", utc=True)
+    parsed.loc[milliseconds] = pd.to_datetime(dates[milliseconds].astype("int64"), unit="ms", errors="coerce", utc=True)
+    reviews["date"] = parsed
     if reviews["date"].isna().any():
         errors.append("Each date must be a valid date or timestamp.")
 
@@ -63,5 +78,6 @@ def validate_reviews(reviews: pd.DataFrame) -> tuple[pd.DataFrame, list[str]]:
     flags = reviews["verified_purchase"].astype(str).str.strip().str.lower()
     if not flags.isin(accepted_flags).all():
         errors.append("verified_purchase must use True/False, Yes/No, or 1/0.")
+    reviews["verified_purchase"] = flags.isin({"true", "yes", "1"})
 
     return reviews, errors

@@ -1,0 +1,152 @@
+{
+  "category": "All Beauty",
+  "success_rule": {
+    "days": 180,
+    "reviews": 12,
+    "average_stars": 4.0,
+    "reviews_in_days_91_to_180": 3
+  },
+  "input_columns": [
+    "early_rating_mean",
+    "days_to_20",
+    "early_verified_share",
+    "early_low_rating_share",
+    "log_days_to_5",
+    "log_last_5_span",
+    "log_last_10_span",
+    "log_gap_median",
+    "log_gap_max",
+    "reviews_in_last_30_days"
+  ],
+  "target_recall": 0.5,
+  "train_products": 5480,
+  "validation_windows": [
+    {
+      "train_products": 1634,
+      "products": 614,
+      "first_cutoff_utc": "2018-03-13 01:06:17.359000+00:00",
+      "last_cutoff_utc": "2019-03-12 23:41:05.776000+00:00"
+    },
+    {
+      "train_products": 2256,
+      "products": 944,
+      "first_cutoff_utc": "2019-03-13 12:34:03.574000+00:00",
+      "last_cutoff_utc": "2020-03-12 20:59:28.066000+00:00"
+    },
+    {
+      "train_products": 2975,
+      "products": 1099,
+      "first_cutoff_utc": "2020-03-13 00:55:38.151000+00:00",
+      "last_cutoff_utc": "2021-03-12 20:21:57.703000+00:00"
+    },
+    {
+      "train_products": 4045,
+      "products": 883,
+      "first_cutoff_utc": "2021-03-13 01:21:48.083000+00:00",
+      "last_cutoff_utc": "2022-03-12 23:58:14.607000+00:00"
+    }
+  ],
+  "selection": {
+    "model": "review_pace_logistic_regression",
+    "parameters": {
+      "logisticregression__C": 0.3
+    },
+    "recency_half_life_years": null,
+    "threshold": 0.6754115113504975,
+    "min_window_recall": 0.5775862068965517,
+    "metrics": {
+      "balanced_accuracy": 0.7503350054975262,
+      "accuracy": 0.8358757062146893,
+      "positive_precision": 0.47426981919332406,
+      "positive_recall": 0.6268382352941176,
+      "positive_f1": 0.5399841646872525,
+      "confusion_matrix": {
+        "tn": 2618,
+        "fp": 378,
+        "fn": 203,
+        "tp": 341
+      }
+    },
+    "window_metrics": [
+      {
+        "balanced_accuracy": 0.7325682038498823,
+        "accuracy": 0.8289902280130294,
+        "positive_precision": 0.5447154471544715,
+        "positive_recall": 0.5775862068965517,
+        "positive_f1": 0.5606694560669456,
+        "confusion_matrix": {
+          "tn": 442,
+          "fp": 56,
+          "fn": 49,
+          "tp": 67
+        }
+      },
+      {
+        "balanced_accuracy": 0.7500721063713189,
+        "accuracy": 0.8294491525423728,
+        "positive_precision": 0.551219512195122,
+        "positive_recall": 0.6208791208791209,
+        "positive_f1": 0.5839793281653747,
+        "confusion_matrix": {
+          "tn": 670,
+          "fp": 92,
+          "fn": 69,
+          "tp": 113
+        }
+      },
+      {
+        "balanced_accuracy": 0.7603603603603604,
+        "accuracy": 0.824385805277525,
+        "positive_precision": 0.46215139442231074,
+        "positive_recall": 0.6666666666666666,
+        "positive_f1": 0.5458823529411765,
+        "confusion_matrix": {
+          "tn": 790,
+          "fp": 135,
+          "fn": 58,
+          "tp": 116
+        }
+      },
+      {
+        "balanced_accuracy": 0.7539303329223181,
+        "accuracy": 0.8618346545866364,
+        "positive_precision": 0.32142857142857145,
+        "positive_recall": 0.625,
+        "positive_f1": 0.42452830188679247,
+        "confusion_matrix": {
+          "tn": 716,
+          "fp": 95,
+          "fn": 27,
+          "tp": 45
+        }
+      }
+    ]
+  },
+  "test": {
+    "products": 206,
+    "positives": 10,
+    "predicted_positive": 26,
+    "first_cutoff_utc": "2022-09-09 17:57:35.067000+00:00",
+    "last_cutoff_utc": "2023-03-12 20:24:24.946000+00:00",
+    "precision_95_interval": [
+      0.08507061148942413,
+      0.3787625711931699
+    ],
+    "recall_95_interval": [
+      0.23659309051256405,
+      0.763406909487436
+    ],
+    "balanced_accuracy": 0.6964285714285714,
+    "accuracy": 0.8737864077669902,
+    "positive_precision": 0.19230769230769232,
+    "positive_recall": 0.5,
+    "positive_f1": 0.2777777777777778,
+    "confusion_matrix": {
+      "tn": 175,
+      "fp": 21,
+      "fn": 5,
+      "tp": 5
+    }
+  },
+  "model_sha256": "9cc431e884605b219e41fb1e08dd758118f0a7d63e9808a98ef3e5b2c758f90b"
+}

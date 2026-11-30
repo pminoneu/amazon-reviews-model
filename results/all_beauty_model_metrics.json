@@ -1,0 +1,167 @@
+{
+  "category": "All Beauty",
+  "feature_table": "product_features.csv",
+  "feature_table_sha256": "60ab04791d834ca07e15dd3b62be15db4115c45b6c596f915fab4ea04e1b404d",
+  "scikit_learn_version": "1.7.2",
+  "split": {
+    "train_products": 3996,
+    "train_positive": 570,
+    "test_products": 1713,
+    "test_positive": 266
+  },
+  "selection": {
+    "metric": "positive_precision",
+    "target_recall": 0.5,
+    "recall_margin_z": 1.645,
+    "stratified_folds": 5,
+    "seed": 42
+  },
+  "candidates": {
+    "structured_logistic_regression": {
+      "input_columns": [
+        "early_rating_mean",
+        "days_to_20",
+        "early_verified_share",
+        "early_low_rating_share"
+      ],
+      "threshold": 0.6159419792092932,
+      "min_fold_recall": 0.5789473684210527,
+      "out_of_fold": {
+        "balanced_accuracy": 0.7315743386487235,
+        "accuracy": 0.8080580580580581,
+        "positive_precision": 0.39163916391639164,
+        "positive_recall": 0.624561403508772,
+        "positive_f1": 0.48140635564570655,
+        "confusion_matrix": {
+          "tn": 2873,
+          "fp": 553,
+          "fn": 214,
+          "tp": 356
+        }
+      },
+      "parameters": {
+        "logisticregression__C": 1
+      }
+    },
+    "review_pace_logistic_regression": {
+      "input_columns": [
+        "early_rating_mean",
+        "days_to_20",
+        "early_verified_share",
+        "early_low_rating_share",
+        "log_days_to_5",
+        "log_last_5_span",
+        "log_last_10_span",
+        "log_gap_median",
+        "log_gap_max",
+        "reviews_in_last_30_days"
+      ],
+      "threshold": 0.6666071512978713,
+      "min_fold_recall": 0.5877192982456141,
+      "out_of_fold": {
+        "balanced_accuracy": 0.7515700371770055,
+        "accuracy": 0.841091091091091,
+        "positive_precision": 0.4582798459563543,
+        "positive_recall": 0.6263157894736842,
+        "positive_f1": 0.5292809488510007,
+        "confusion_matrix": {
+          "tn": 3004,
+          "fp": 422,
+          "fn": 213,
+          "tp": 357
+        }
+      },
+      "parameters": {
+        "logisticregression__C": 0.03
+      }
+    },
+    "review_pace_gradient_boosting": {
+      "input_columns": [
+        "early_rating_mean",
+        "days_to_20",
+        "early_verified_share",
+        "early_low_rating_share",
+        "log_days_to_5",
+        "log_last_5_span",
+        "log_last_10_span",
+        "log_gap_median",
+        "log_gap_max",
+        "reviews_in_last_30_days"
+      ],
+      "threshold": 0.6771037257486714,
+      "min_fold_recall": 0.5789473684210527,
+      "out_of_fold": {
+        "balanced_accuracy": 0.7430838479736996,
+        "accuracy": 0.8440940940940941,
+        "positive_precision": 0.46414073071718537,
+        "positive_recall": 0.6017543859649123,
+        "positive_f1": 0.5240641711229946,
+        "confusion_matrix": {
+          "tn": 3030,
+          "fp": 396,
+          "fn": 227,
+          "tp": 343
+        }
+      },
+      "parameters": {
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 20
+      }
+    }
+  },
+  "selected_model": "review_pace_gradient_boosting",
+  "threshold": 0.6771037257486714,
+  "test": {
+    "balanced_accuracy": 0.7316992377280451,
+    "accuracy": 0.8499708114419148,
+    "positive_precision": 0.5155709342560554,
+    "positive_recall": 0.5601503759398496,
+    "positive_f1": 0.5369369369369369,
+    "confusion_matrix": {
+      "tn": 1307,
+      "fp": 140,
+      "fn": 117,
+      "tp": 149
+    }
+  },
+  "test_v1": {
+    "balanced_accuracy": 0.7427539997194091,
+    "accuracy": 0.7390542907180385,
+    "positive_precision": 0.3436960276338515,
+    "positive_recall": 0.7481203007518797,
+    "positive_f1": 0.4710059171597633,
+    "confusion_matrix": {
+      "tn": 1067,
+      "fp": 380,
+      "fn": 67,
+      "tp": 199
+    }
+  },
+  "test_v1_retuned": {
+    "balanced_accuracy": 0.7154860198180315,
+    "accuracy": 0.804436660828955,
+    "positive_precision": 0.4094488188976378,
+    "positive_recall": 0.5864661654135338,
+    "positive_f1": 0.482225656877898,
+    "confusion_matrix": {
+      "tn": 1222,
+      "fp": 225,
+      "fn": 110,
+      "tp": 156
+    }
+  },
+  "test_majority_baseline": {
+    "balanced_accuracy": 0.5,
+    "accuracy": 0.8447168709865732,
+    "positive_precision": 0.0,
+    "positive_recall": 0.0,
+    "positive_f1": 0.0,
+    "confusion_matrix": {
+      "tn": 1447,
+      "fp": 0,
+      "fn": 266,
+      "tp": 0
+    }
+  },
+  "model_sha256": "6a51a5a02c37b8918488018b19293cca173925b69d0df26d56d9e8d93e3d83b7"
+}

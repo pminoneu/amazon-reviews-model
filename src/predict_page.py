@@ -1,10 +1,11 @@
-"""Predict-tab UI. The trained model is intentionally added in Week 3."""
+"""Predict-tab UI for the first-20-review outlook model."""
 
 from __future__ import annotations
 
+from html import escape
 import math
-from pathlib import Path
 
+import joblib
 import pandas as pd
 import streamlit as st
 
@@ -15,27 +16,31 @@ from src.data_loader import (
     load_product_catalog,
     peer_path,
 )
+from src.review_features import MODEL_PATH, predict_uploaded_reviews
 from src.styles import page_heading
 from src.validation import validate_reviews
 
 
-ROOT = Path(__file__).resolve().parents[1]
-EXAMPLE_THUMBNAIL = ROOT / "assets" / "example_product_thumbnail.png"
+MODEL_CATEGORY = "All Beauty"
 
 
-def render_decision_card(predicted_success: bool, preview: bool = False) -> None:
+@st.cache_resource(show_spinner=False)
+def load_model(model_version: int) -> dict:
+    del model_version
+    return joblib.load(MODEL_PATH)
+
+
+def render_decision_card(predicted_success: bool) -> None:
     """Show the model's Boolean prediction as a clear Yes/No result."""
     label = "Yes" if predicted_success else "No"
     icon = "👍" if predicted_success else "👎"
     status_class = "outlook-positive" if predicted_success else "outlook-negative"
-    preview_label = '<div class="outlook-preview">Model preview</div>' if preview else ""
     st.markdown(
         f"""
         <section class="outlook-card {status_class}">
             <div class="outlook-title">Outlook</div>
             <div class="outlook-result"><span>{icon}</span><strong>{label}</strong></div>
-            {preview_label}
-            <p>Expected to meet the review-success proxy</p>
+            <p>Forecast for receiving at least 24 more reviews averaging 4.0+ stars in the next 365 days.</p>
         </section>
         """,
         unsafe_allow_html=True,
@@ -86,28 +91,25 @@ def csv_template() -> bytes:
     return example.to_csv(index=False).encode("utf-8")
 
 
-def resolve_uploaded_product(reviews: pd.DataFrame) -> tuple[str, str]:
-    """Find the uploaded product's name and category from its parent ASIN."""
+def resolve_uploaded_product(reviews: pd.DataFrame) -> tuple[str | None, str]:
+    """Use catalog metadata when available, or display the uploaded product ID."""
     parent_asin = reviews["parent_asin"].iloc[0]
-    matches: list[tuple[str, str]] = []
     for category in CATEGORY_FILES:
         source_path = catalog_path(category)
+        if not source_path.is_file():
+            continue
         catalog = load_product_catalog(category, source_path.stat().st_mtime_ns)
         product = catalog.loc[catalog["parent_asin"] == parent_asin, "product_name"]
         if not product.empty:
-            matches.append((category, product.iloc[0]))
-    if not matches:
-        raise ValueError(
-            f"{parent_asin} was not found in the supported Health & Personal Care or All Beauty catalogs."
-        )
-    category, product_name = matches[0]
-    return category, product_name
+            return category, product.iloc[0]
+    return None, parent_asin
 
 
 def find_similar_products(reviews: pd.DataFrame, category: str, limit: int = 5) -> pd.DataFrame:
     """Rank category-matched historical products by first-20-review similarity."""
     comparison_path = peer_path(category)
-    peers = load_historical_peers(category, comparison_path.stat().st_mtime_ns).copy()
+    peers = load_historical_peers(category, comparison_path.stat().st_mtime_ns)
+    peers = peers.loc[peers["parent_asin"].ne(reviews["parent_asin"].iloc[0])].copy()
     uploaded_stars = reviews["rating"].mean()
     uploaded_days = max((reviews["date"].max() - reviews["date"].min()).days, 0)
     uploaded_low_share = reviews["rating"].le(2).mean()
@@ -139,7 +141,7 @@ def render_similar_products(reviews: pd.DataFrame, category: str) -> None:
     st.subheader("Similar historical products")
     st.caption(
         "Matches use only the first 20 reviews: average stars, days to reach 20 reviews, and low-star share. "
-        "The five closest matches are then ordered by their current star rating."
+        "The table shows the highest recent ratings among the 25 closest matches."
     )
     median_later_reviews = peers["later_review_count_365d"].median()
     median_later_stars = peers["later_rating_mean_365d"].median()
@@ -186,19 +188,6 @@ def render_predict_page() -> None:
         "Predict review outlook",
         "Upload the first 20 reviews for one product to see its early signals and comparable historical outcomes.",
     )
-    uploaded_product = st.session_state.get(
-        "uploaded_product",
-        {"name": "Product identified from upload", "category": "Category detected automatically"},
-    )
-    thumbnail_column, product_column = st.columns([1, 6], vertical_alignment="center")
-    with thumbnail_column:
-        st.image(str(EXAMPLE_THUMBNAIL), width=105)
-    with product_column:
-        st.markdown(
-            f'<div class="product-identity"><div><h3>{uploaded_product["name"]}</h3><span class="category-chip">{uploaded_product["category"]}</span></div></div>',
-            unsafe_allow_html=True,
-        )
-
     uploaded_file = st.file_uploader(
         "Upload first_20_reviews.csv",
         type=["csv"],
@@ -219,8 +208,8 @@ def render_predict_page() -> None:
         return
 
     try:
-        reviews = pd.read_csv(uploaded_file)
-    except (UnicodeDecodeError, pd.errors.ParserError) as error:
+        reviews = pd.read_csv(uploaded_file, dtype=str)
+    except (UnicodeDecodeError, pd.errors.ParserError, pd.errors.EmptyDataError) as error:
         st.error(f"This CSV could not be read: {error}")
         return
 
@@ -230,15 +219,15 @@ def render_predict_page() -> None:
             st.error(error)
         return
 
-    try:
-        category, product_name = resolve_uploaded_product(reviews)
-    except ValueError as error:
-        st.error(str(error))
-        return
-    resolved_product = {"name": product_name, "category": category}
-    if st.session_state.get("uploaded_product") != resolved_product:
-        st.session_state.uploaded_product = resolved_product
-        st.rerun()
+    category, product_name = resolve_uploaded_product(reviews)
+    st.subheader(product_name)
+    if category is None:
+        category = st.selectbox(
+            "Product category", list(CATEGORY_FILES), index=None,
+            key=f"uploaded_category_{reviews['parent_asin'].iloc[0]}",
+        )
+    else:
+        st.markdown(f'<span class="category-chip">{escape(category)}</span>', unsafe_allow_html=True)
 
     st.success("20 / 20 valid reviews received.")
     summary_column, result_column = st.columns([3, 2], gap="large")
@@ -247,10 +236,18 @@ def render_predict_page() -> None:
         render_review_summary(reviews)
 
     with result_column:
-        # Week 3: replace False with the model's Boolean class prediction.
-        render_decision_card(predicted_success=False, preview=True)
+        if category is None:
+            st.info("Select your product category to see its outlook.")
+        elif category != MODEL_CATEGORY:
+            st.info("The trained outlook model is available for All Beauty products.")
+        elif not MODEL_PATH.is_file():
+            st.info("The trained model is unavailable.")
+        else:
+            bundle = load_model(MODEL_PATH.stat().st_mtime_ns)
+            render_decision_card(predict_uploaded_reviews(bundle, reviews))
 
-    render_similar_products(reviews, category)
+    if category is not None:
+        render_similar_products(reviews, category)
 
     with st.expander("Preview uploaded reviews"):
         st.dataframe(reviews, use_container_width=True, hide_index=True)

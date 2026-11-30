@@ -72,7 +72,19 @@ python scripts/export_tables.py
 python scripts/verify_evidence.py
 ```
 
-The analysis regenerates the tables, audit file, and distribution plot in `results/`. No data download is needed: the original files are included in `data/`.
+The analysis regenerates the tables, audit file, and distribution plot in `results/`. To rerun it from a Git checkout, place `All_Beauty.jsonl.gz` and `meta_All_Beauty.jsonl.gz` in `data/` first.
+
+Train the All Beauty model from `results/product_features.csv` and `data/All_Beauty.jsonl.gz`:
+
+```sh
+python scripts/train_model.py
+```
+
+The script maximizes precision using five-fold cross-validation on the proposal's training products. It targets at least 50% recall with a sampling margin in each fold, then evaluates the selected model and threshold on the original held-out products. It writes the fitted model and threshold to `results/all_beauty_model.joblib` and the comparison and test metrics to `results/all_beauty_model_metrics.json`.
+
+Run `streamlit run app.py` and open Predict to upload the first 20 reviews for an All Beauty product. Use the CSV template or provide your own product ID and choose the category if it is absent from the catalog.
+
+To train and evaluate the six-month All Beauty model, run `python -m scripts.train_half_year_model`. It uses the same 10 early-review features and targets 50% recall while maximizing precision across historical validation windows. It writes `results/all_beauty_half_year_model.joblib` and `results/all_beauty_half_year_metrics.json`, including results on a newer cohort with 180 days of follow-up.
 
 To regenerate the PDF:
 
