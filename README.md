@@ -1,5 +1,7 @@
 # Assignment 6: Proposal Team Package
 
+> **Dec 2, 2026 update:** see [RETRAINING_REPORT.md](RETRAINING_REPORT.md) for the retrained, calibrated six-month model and the data-coverage fix.
+
 This package contains the proposal and supporting materials for this assignment. Team members can read the report, inspect the code, review the images and use the Streamlit app from the included result tables.
 
 **Repository note.** The large raw Amazon data files in `data/` are intentionally excluded from version control. They are not required to run the Streamlit interface. Team members who need to reproduce the analysis can download the source files using the links recorded in `results/audit.json`.
