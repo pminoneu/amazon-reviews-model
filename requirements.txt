@@ -7,3 +7,5 @@ reportlab
 Pillow
 pypdf
 streamlit
+pyarrow
+orjson

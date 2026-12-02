@@ -44,5 +44,22 @@ def predict_uploaded_reviews(bundle: dict, reviews: pd.DataFrame) -> bool:
     elapsed = (dates - dates.iloc[0]).dt.total_seconds().to_numpy() / SECONDS_PER_DAY
     features = summarize_reviews(elapsed, ordered["rating"].to_numpy(), ordered["verified_purchase"].to_numpy())
     inputs = pd.DataFrame([features], columns=bundle["input_columns"])
-    score = bundle["estimator"].predict_proba(inputs)[0, 1]
-    return bool(score >= bundle["threshold"])
+    return bool(predict_probability(bundle, inputs) >= category_threshold(bundle))
+
+
+def predict_probability(bundle: dict, inputs: pd.DataFrame, category: str = "All_Beauty") -> float:
+    """Model score; calibrated to a probability when the bundle carries a calibrator.
+
+    Bundles from scripts/retrain_calibrated.py store a Platt calibrator (overall and per
+    category). Older bundles have no calibrator and return the raw score, as before.
+    """
+    score = bundle["estimator"].predict_proba(inputs)[:, 1]
+    calibrator = bundle.get("category_calibrators", {}).get(category, {}).get("calibrator") or bundle.get("calibrator")
+    if calibrator is not None:
+        clipped = np.clip(score, 1e-6, 1 - 1e-6)
+        score = calibrator.predict_proba(np.log(clipped / (1 - clipped)).reshape(-1, 1))[:, 1]
+    return float(score[0])
+
+
+def category_threshold(bundle: dict, category: str = "All_Beauty") -> float:
+    return bundle.get("category_calibrators", {}).get(category, {}).get("threshold", bundle["threshold"])
