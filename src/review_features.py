@@ -8,7 +8,10 @@ import pandas as pd
 
 REVIEW_COUNT = 20
 SECONDS_PER_DAY = 86_400
-MODEL_PATH = Path(__file__).resolve().parents[1] / "results" / "all_beauty_model.joblib"
+# Six-month goal, trained on All Beauty + Beauty & Personal Care, calibrated per category
+# (see RETRAINING_REPORT.md). The previous annual model is results/all_beauty_model.joblib.
+MODEL_PATH = Path(__file__).resolve().parents[1] / "results" / "retrain" / "combined_half_year_model.joblib"
+ANNUAL_RULE = {"days": 365, "min_reviews": 24, "min_stars": 4.0, "late_days": None, "min_late_reviews": 0}
 BASE_FEATURES = ["early_rating_mean", "days_to_20", "early_verified_share", "early_low_rating_share"]
 PACE_FEATURES = [
     "log_days_to_5",
@@ -37,14 +40,35 @@ def summarize_reviews(elapsed_days, ratings, verified_purchases) -> dict[str, fl
     }
 
 
-def predict_uploaded_reviews(bundle: dict, reviews: pd.DataFrame) -> bool:
-    """Apply the deployed threshold to one validated upload."""
+def upload_inputs(bundle: dict, reviews: pd.DataFrame) -> pd.DataFrame:
+    """First-20 features for one validated upload, in the bundle's column order."""
     ordered = reviews.sort_values("date", kind="stable")
     dates = ordered["date"]
     elapsed = (dates - dates.iloc[0]).dt.total_seconds().to_numpy() / SECONDS_PER_DAY
     features = summarize_reviews(elapsed, ordered["rating"].to_numpy(), ordered["verified_purchase"].to_numpy())
-    inputs = pd.DataFrame([features], columns=bundle["input_columns"])
-    return bool(predict_probability(bundle, inputs) >= category_threshold(bundle))
+    return pd.DataFrame([features], columns=bundle["input_columns"])
+
+
+def predict_uploaded_reviews(bundle: dict, reviews: pd.DataFrame) -> bool:
+    """Apply the deployed threshold to one validated upload."""
+    return bool(predict_probability(bundle, upload_inputs(bundle, reviews)) >= category_threshold(bundle))
+
+
+def predict_uploaded_outlook(bundle: dict, reviews: pd.DataFrame) -> tuple[bool, float | None]:
+    """Yes/No plus the calibrated probability (None for older, uncalibrated bundles)."""
+    probability = predict_probability(bundle, upload_inputs(bundle, reviews))
+    calibrated = "calibrator" in bundle
+    return bool(probability >= category_threshold(bundle)), probability if calibrated else None
+
+
+def goal_text(bundle: dict) -> str:
+    """Plain-language success goal of the model in the bundle."""
+    rule = bundle.get("success_rule", ANNUAL_RULE)
+    text = (f"at least {rule['min_reviews']} more reviews averaging {rule['min_stars']:.1f}+ stars "
+            f"in the next {rule['days']} days")
+    if rule.get("late_days"):
+        text += f", with at least {rule['min_late_reviews']} of them after day {rule['late_days']}"
+    return text
 
 
 def predict_probability(bundle: dict, inputs: pd.DataFrame, category: str = "All_Beauty") -> float:

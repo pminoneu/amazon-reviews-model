@@ -16,7 +16,7 @@ from src.data_loader import (
     load_product_catalog,
     peer_path,
 )
-from src.review_features import MODEL_PATH, predict_uploaded_reviews
+from src.review_features import MODEL_PATH, goal_text, predict_uploaded_outlook
 from src.styles import page_heading
 from src.validation import validate_reviews
 
@@ -30,17 +30,22 @@ def load_model(model_version: int) -> dict:
     return joblib.load(MODEL_PATH)
 
 
-def render_decision_card(predicted_success: bool) -> None:
-    """Show the model's Boolean prediction as a clear Yes/No result."""
+def render_decision_card(predicted_success: bool, probability: float | None, goal: str) -> None:
+    """Show the model's Yes/No result and, when calibrated, its success probability."""
     label = "Yes" if predicted_success else "No"
     icon = "👍" if predicted_success else "👎"
     status_class = "outlook-positive" if predicted_success else "outlook-negative"
+    chance = (
+        f'<p class="outlook-probability">Estimated chance: <strong>{"<1%" if probability < 0.01 else f"{probability:.0%}"}</strong></p>'
+        if probability is not None else ""
+    )
     st.markdown(
         f"""
         <section class="outlook-card {status_class}">
             <div class="outlook-title">Outlook</div>
             <div class="outlook-result"><span>{icon}</span><strong>{label}</strong></div>
-            <p>Forecast for receiving at least 24 more reviews averaging 4.0+ stars in the next 365 days.</p>
+            {chance}
+            <p>Forecast for receiving {escape(goal)}.</p>
         </section>
         """,
         unsafe_allow_html=True,
@@ -244,7 +249,7 @@ def render_predict_page() -> None:
             st.info("The trained model is unavailable.")
         else:
             bundle = load_model(MODEL_PATH.stat().st_mtime_ns)
-            render_decision_card(predict_uploaded_reviews(bundle, reviews))
+            render_decision_card(*predict_uploaded_outlook(bundle, reviews), goal_text(bundle))
 
     if category is not None:
         render_similar_products(reviews, category)

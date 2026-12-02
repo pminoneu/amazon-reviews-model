@@ -145,9 +145,15 @@ final report that this does not make products easier to predict.
   `category_threshold(bundle, category)`. They apply the calibrator when a bundle has one, and
   fall back to the old raw-score behaviour for the existing bundles, so the current app keeps
   working unchanged.
-- **The app was not switched.** `MODEL_PATH` still points to the annual model. Moving the
-  Predict page to the six-month model also means changing the goal text it displays, which
-  is the app owner's call.
+- **The Predict page now uses this model.** `MODEL_PATH` points to the six-month bundle. The
+  result card shows Yes/No (calibrated All Beauty threshold), the **estimated chance** (e.g.
+  "68%", or "<1%"), and the goal text, which is read from the bundle. Pointing `MODEL_PATH`
+  back to `results/all_beauty_model.joblib` restores the annual model and its wording, with no
+  probability line. Checked in Streamlit with the real first 20 reviews of two All Beauty test
+  products: B09PB2JZ1C → Yes, 68% (it did succeed); B07Y8531H7 → No, <1% (it did not).
+- **Not changed yet:** the "Similar historical products" table and the Explore page still show
+  365-day outcomes from `results/*_peer_products.csv`. Rebuilding those tables with 180-day
+  outcomes is a follow-up.
 
 ## Remaining limitations
 
