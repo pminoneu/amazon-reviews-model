@@ -1,0 +1,38 @@
+All_Beauty: {'reviews': 694253, 'raw_last_review_utc': '2023-09-09 00:39:36.666000+00:00', 'reliable_end_utc': '2023-03-31 23:59:59.999000+00:00', 'products_with_20_reviews': 5934}
+Beauty_and_Personal_Care: {'reviews': 23668917, 'raw_last_review_utc': '2023-09-13 16:30:23.621000+00:00', 'reliable_end_utc': '2023-04-30 23:59:59.999000+00:00', 'products_with_20_reviews': 149127}
+
+=== all_beauty_only [half_year]
+  selected gradient_boosting_balanced {'learning_rate': 0.05, 'max_leaf_nodes': 15, 'min_samples_leaf': 100} (mean window AP lift 3.24)
+  test All_Beauty: n=570 pos=39 rate=6.8% AP=0.439 (lift 6.41) AUC=0.884 P@thr=46.3% R@thr=48.7% ECE=0.014 (raw 0.143)
+    teammate setup (LR C=0.3, uncalibrated): AP=0.399 AUC=0.888 P@thr=36.8% R@thr=53.8% ECE=0.171
+
+=== combined [half_year]
+  selected gradient_boosting_balanced {'learning_rate': 0.05, 'max_leaf_nodes': 31, 'min_samples_leaf': 100} (mean window AP lift 2.64)
+  test All_Beauty: n=570 pos=39 rate=6.8% AP=0.416 (lift 6.08) AUC=0.895 P@thr=44.7% R@thr=43.6% ECE=0.051 (raw 0.186)
+    category-calibrated: P@thr=46.3% R@thr=48.7% ECE=0.013 brier_skill=0.224
+    teammate setup (LR C=0.3, uncalibrated): AP=0.386 AUC=0.883 P@thr=40.0% R@thr=51.3% ECE=0.214
+  test Beauty_and_Personal_Care: n=19,579 pos=3,761 rate=19.2% AP=0.583 (lift 3.04) AUC=0.861 P@thr=65.3% R@thr=37.1% ECE=0.011 (raw 0.169)
+    category-calibrated: P@thr=65.3% R@thr=37.4% ECE=0.007 brier_skill=0.294
+    teammate setup (LR C=0.3, uncalibrated): AP=0.560 AUC=0.852 P@thr=57.9% R@thr=48.4% ECE=0.183
+
+=== all_beauty_only [annual]
+  selected gradient_boosting_balanced {'learning_rate': 0.05, 'max_leaf_nodes': 15, 'min_samples_leaf': 100} (mean window AP lift 3.69)
+  test All_Beauty: n=845 pos=61 rate=7.2% AP=0.357 (lift 4.95) AUC=0.860 P@thr=27.5% R@thr=54.1% ECE=0.055 (raw 0.186)
+    teammate setup (LR C=0.3, uncalibrated): AP=0.407 AUC=0.865 P@thr=27.1% R@thr=57.4% ECE=0.222
+
+=== combined [annual]
+  selected gradient_boosting_balanced {'learning_rate': 0.05, 'max_leaf_nodes': 15, 'min_samples_leaf': 40} (mean window AP lift 2.87)
+  test All_Beauty: n=845 pos=61 rate=7.2% AP=0.402 (lift 5.56) AUC=0.878 P@thr=33.7% R@thr=52.5% ECE=0.104 (raw 0.252)
+    category-calibrated: P@thr=31.7% R@thr=52.5% ECE=0.039 brier_skill=0.133
+    teammate setup (LR C=0.3, uncalibrated): AP=0.406 AUC=0.871 P@thr=29.5% R@thr=59.0% ECE=0.273
+  test Beauty_and_Personal_Care: n=19,274 pos=3,025 rate=15.7% AP=0.551 (lift 3.51) AUC=0.870 P@thr=58.5% R@thr=49.6% ECE=0.048 (raw 0.212)
+    category-calibrated: P@thr=58.3% R@thr=49.8% ECE=0.052 brier_skill=0.258
+    teammate setup (LR C=0.3, uncalibrated): AP=0.529 AUC=0.862 P@thr=52.8% R@thr=56.0% ECE=0.224
+
+=== definition comparison (same products, same dates)
+  All_Beauty half_year: n=845 rate=8.6% AUC=0.877 AP lift=5.46 P@R50=44.0%
+  All_Beauty annual: n=845 rate=7.2% AUC=0.871 AP lift=5.62 P@R50=34.4%
+  Beauty_and_Personal_Care half_year: n=19,274 rate=17.4% AUC=0.861 AP lift=3.22 P@R50=58.7%
+  Beauty_and_Personal_Care annual: n=19,274 rate=15.7% AUC=0.862 AP lift=3.37 P@R50=55.4%
+
+Saved results/retrain/retrain_metrics.json
