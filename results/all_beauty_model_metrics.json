@@ -56,7 +56,7 @@
         "log_gap_max",
         "reviews_in_last_30_days"
       ],
-      "threshold": 0.6666071512978713,
+      "threshold": 0.666607151297871,
       "min_fold_recall": 0.5877192982456141,
       "out_of_fold": {
         "balanced_accuracy": 0.7515700371770055,
@@ -163,5 +163,5 @@
       "tp": 0
     }
   },
-  "model_sha256": "6a51a5a02c37b8918488018b19293cca173925b69d0df26d56d9e8d93e3d83b7"
+  "model_sha256": "df6a07a4ec6a2f7804c98317cd505665f8faccb535950b581897d116b8e56dfd"
 }
